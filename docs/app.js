@@ -166,13 +166,16 @@ function removePage(id) {
 const cropCanvas = $('cropCanvas');
 const HANDLE_RADIUS = 11;
 const GRAB_RADIUS = 26;
+/** Rand um das Bild, damit die Eckpunkte am Bildrand ganz sichtbar und
+    mit dem Finger greifbar bleiben statt halb abgeschnitten zu werden. */
+const CROP_PAD = 18;
 
 function openCrop(pageId) {
   const page = findPage(pageId);
   if (!page) return;
 
-  const available = Math.min(window.innerWidth - 48, 560);
-  const maxHeight = window.innerHeight * 0.6;
+  const available = Math.min(window.innerWidth - 48, 560) - 2 * CROP_PAD;
+  const maxHeight = window.innerHeight * 0.6 - 2 * CROP_PAD;
   const scale = Math.min(available / page.canvas.width, maxHeight / page.canvas.height);
 
   state.crop = {
@@ -183,8 +186,8 @@ function openCrop(pageId) {
   };
 
   const ratio = window.devicePixelRatio || 1;
-  const displayWidth = page.canvas.width * scale;
-  const displayHeight = page.canvas.height * scale;
+  const displayWidth = page.canvas.width * scale + 2 * CROP_PAD;
+  const displayHeight = page.canvas.height * scale + 2 * CROP_PAD;
   cropCanvas.width = Math.round(displayWidth * ratio);
   cropCanvas.height = Math.round(displayHeight * ratio);
   cropCanvas.style.width = `${displayWidth}px`;
@@ -205,15 +208,20 @@ function drawCrop() {
 
   const width = page.canvas.width * crop.scale;
   const height = page.canvas.height * crop.scale;
-  ctx.clearRect(0, 0, width, height);
-  ctx.drawImage(page.canvas, 0, 0, width, height);
+  const fullWidth = width + 2 * CROP_PAD;
+  const fullHeight = height + 2 * CROP_PAD;
+  ctx.clearRect(0, 0, fullWidth, fullHeight);
+  ctx.drawImage(page.canvas, CROP_PAD, CROP_PAD, width, height);
 
-  const points = crop.quad.map((point) => ({ x: point.x * crop.scale, y: point.y * crop.scale }));
+  const points = crop.quad.map((point) => ({
+    x: CROP_PAD + point.x * crop.scale,
+    y: CROP_PAD + point.y * crop.scale,
+  }));
 
   // Alles ausserhalb des Vierecks abdunkeln.
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, 0, width, height);
+  ctx.rect(0, 0, fullWidth, fullHeight);
   ctx.moveTo(points[0].x, points[0].y);
   for (let i = points.length - 1; i >= 1; i--) ctx.lineTo(points[i].x, points[i].y);
   ctx.closePath();
@@ -243,8 +251,8 @@ function drawCrop() {
 function cropPointerPosition(event) {
   const rect = cropCanvas.getBoundingClientRect();
   return {
-    x: (event.clientX - rect.left) / state.crop.scale,
-    y: (event.clientY - rect.top) / state.crop.scale,
+    x: (event.clientX - rect.left - CROP_PAD) / state.crop.scale,
+    y: (event.clientY - rect.top - CROP_PAD) / state.crop.scale,
   };
 }
 

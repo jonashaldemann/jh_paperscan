@@ -22,6 +22,11 @@
 
 * { box-sizing: border-box; }
 
+/* Muss stehen, bevor irgendetwas display setzt: Autoren-CSS schlägt die
+   Browser-Regel [hidden] { display: none } — sonst bleibt `section`
+   trotz hidden-Attribut sichtbar, weil es display:flex bekommt. */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {

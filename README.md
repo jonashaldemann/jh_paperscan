@@ -137,7 +137,11 @@ mit macOS-PDFKit gegengelesen:
   allen Seiten auslesbar und durchsuchbar, inklusive Umlauten und ß
 - Kompletter App-Ablauf: Seiten hinzufügen, drehen, zuschneiden, verarbeiten,
   Ergebnis, Neustart
+- Dass jeweils genau eine Ansicht sichtbar ist (über die berechnete
+  `display`-Eigenschaft, nicht nur über das `hidden`-Attribut)
+- Darstellung im iPhone-Format (390x844): kein horizontaler Überlauf
 - Service Worker: alle 17 Dateien im Offline-Cache
+- Alles zusätzlich gegen die ausgelieferte GitHub-Pages-Seite, nicht nur lokal
 
 **Nicht testbar ohne Gerät:** die Kamera-Aufnahme und das AirDrop-Teilen selbst
 (`navigator.share` mit Dateien). Beides ist in Safari ab iOS 15 unterstützt,
