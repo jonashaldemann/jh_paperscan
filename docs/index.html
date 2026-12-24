@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JH Paperscan</title>
+<meta name="description" content="Dokumente scannen, Text erkennen, per AirDrop verschicken.">
+<meta name="theme-color" content="#1a5cb0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paperscan">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <h1>JH Paperscan</h1>
+  <button type="button" id="settingsButton" class="icon-button" aria-label="Einstellungen">⚙︎</button>
+</header>
+
+<main>
+
+  <!-- Seiten sammeln -->
+  <section id="captureView">
+    <div id="emptyHint" class="hint">
+      <p class="hint-icon" aria-hidden="true">🗎</p>
+      <p><strong>Noch keine Seite.</strong></p>
+      <p>Lege das Blatt flach hin, sorge für gutes Licht und fotografiere es möglichst formatfüllend von oben.</p>
+    </div>
+
+    <ul id="pageList" class="page-list"></ul>
+
+    <div class="actions">
+      <button type="button" id="cameraButton" class="primary">Seite aufnehmen</button>
+      <button type="button" id="libraryButton" class="secondary">Aus Fotos wählen</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="processButton" class="primary accent" disabled>
+        Text erkennen &amp; PDF erstellen
+      </button>
+    </div>
+  </section>
+
+  <!-- Zuschnitt -->
+  <section id="cropView" hidden>
+    <p class="hint small">Ziehe die vier Ecken auf die Blattkanten. Die Seite wird danach begradigt.</p>
+    <div class="crop-stage">
+      <canvas id="cropCanvas"></canvas>
+    </div>
+    <div class="actions">
+      <button type="button" id="cropApply" class="primary">Übernehmen</button>
+      <button type="button" id="cropReset" class="secondary">Ganze Seite</button>
+      <button type="button" id="cropCancel" class="secondary">Abbrechen</button>
+    </div>
+  </section>
+
+  <!-- Verarbeitung -->
+  <section id="progressView" hidden>
+    <p id="progressLabel" class="hint">Wird verarbeitet …</p>
+    <div class="progress"><div id="progressBar"></div></div>
+    <p class="hint small" id="progressNote">
+      Beim ersten Mal werden die Sprachdaten geladen, das dauert etwas länger.
+    </p>
+  </section>
+
+  <!-- Ergebnis -->
+  <section id="resultView" hidden>
+    <label class="field">
+      <span>Dateiname</span>
+      <input type="text" id="titleInput" autocapitalize="sentences" autocomplete="off">
+    </label>
+
+    <div class="actions">
+      <button type="button" id="shareButton" class="primary accent">Teilen / AirDrop</button>
+      <button type="button" id="downloadButton" class="secondary">Sichern</button>
+    </div>
+
+    <p id="resultMeta" class="hint small"></p>
+
+    <details id="textDetails">
+      <summary>Erkannter Text</summary>
+      <pre id="resultText"></pre>
+    </details>
+
+    <div class="actions">
+      <button type="button" id="newScanButton" class="secondary">Neues Dokument</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Einstellungen -->
+<dialog id="settingsDialog">
+  <form method="dialog" class="settings">
+    <h2>Einstellungen</h2>
+
+    <label class="field">
+      <span>Sprache</span>
+      <select id="langSelect">
+        <option value="deu">Deutsch</option>
+        <option value="eng">Englisch</option>
+        <option value="deu+eng">Deutsch + Englisch</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Bildaufbereitung</span>
+      <select id="modeSelect">
+        <option value="gray">Graustufen (empfohlen)</option>
+        <option value="bw">Schwarzweiss (schärfster Text)</option>
+        <option value="color">Farbe (unverändert)</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Teilen</span>
+      <select id="payloadSelect">
+        <option value="pdf">Nur PDF</option>
+        <option value="both">PDF + Text (.txt)</option>
+        <option value="text">Nur Text (.txt)</option>
+      </select>
+    </label>
+
+    <p class="hint small">
+      Die Erkennung läuft vollständig auf diesem Gerät. Es werden keine Daten verschickt.
+    </p>
+
+    <button type="submit" class="primary">Fertig</button>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+
+<input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="libraryInput" accept="image/*" multiple hidden>
+
+<script src="vendor/tesseract/tesseract.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
